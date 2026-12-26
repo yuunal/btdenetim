@@ -10,7 +10,7 @@ from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, quote
 from xml.sax.saxutils import escape as xe
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 GITHUB_REPO = "__GITHUB_REPO__"  # Sürüm derlemesinde (GitHub Actions) gerçek "sahip/depo" ile değiştirilir; geliştirmede BT_GITHUB_REPO ortam değişkeni kullanılabilir.
 FROZEN = bool(getattr(sys, "frozen", False))
 def _veri_klasoru():
@@ -619,7 +619,7 @@ function menu(){const it=(k,ad,sag='',c='',ik=k)=>`<button class="it ${c} ${S==k
  const kb=A?kaliteBul().length:0;
  h+=mh('Takip ve rapor')+it('kalite','Cevap kalite kontrolü',kb||'','u')+it('bulgu','Aksiyon planı',A?A.bulgu.length:'')+it('aktakip','Aksiyon takip',A?((A.bulgu||[]).filter(akGec).length||''):'','u')+it('ozet','Yönetici özeti raporu')+it('iz','Değişiklik geçmişi');
  if(canManage())h+=mh('Soru yönetimi')+it('soru','Soru ve konu yönetimi')+it('onem','Önem dereceleri')+(ESV()?it('esleme','Standart eşleme (kontrol)'):'');
- if(isAdmin())h+=mh('Sistem yönetimi')+it('turler','Denetim türleri')+it('erisim','Erişim yetkileri')+it('kullanicilar','Kullanıcılar')+it('ayarlar','Rapor ayarları')+it('guncelleme','Güncelleme',GUNC&&GUNC.yeni?'Yeni':'','u')+`<button class="it" onclick="location='/api/yedek'">${ikon('yedek')}<span>Veritabanı yedeği indir</span></button>`;
+ if(isAdmin())h+=mh('Sistem yönetimi')+it('turler','Denetim türleri')+it('erisim','Erişim yetkileri')+it('kullanicilar','Kullanıcılar')+it('ayarlar','Rapor ayarları')+(GUNC&&/tanımlı değil/.test(GUNC.hata||'')?'':it('guncelleme','Güncelleme',GUNC&&GUNC.yeni?'Yeni':'','u'))+`<button class="it" onclick="location='/api/yedek'">${ikon('yedek')}<span>Veritabanı yedeği indir</span></button>`;
  $('menu').innerHTML=h;
  $('mfoot').innerHTML=A?`<span class="pl"><span class="t">Rapor</span><select ${canEdit()?'':'disabled'} onchange="durumDegis(this.value)" aria-label="Rapor durumu">${sec(['Taslak','İncelemede','Onaylı'],A.durum||'Taslak')}</select></span><button class="p" onclick="word()">Word</button><button onclick="excel()">Excel</button><button onclick="sunum()">Sunum</button>`:'';
  $('kul').innerHTML=`<button class="pl un ${S=='hesap'?'on':''}" onclick="git('hesap')" title="Hesabım"><b>${esc(U?.tam_ad||'Hesabım')}</b><small>${esc(U?.rol||'')}</small></button><button onclick="cikis()" title="Çıkış yap">Çıkış</button>`}

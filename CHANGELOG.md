@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## 1.0.1
+- İndirilebilir ilk kurulum paketi (1.0.0 derlemesi yarıda kaldığı için kurulum dosyası oluşmamıştı).
+- Kurulum: Windows servisinin kaydını engelleyen hata giderildi.
+- Güncelleme: Türkçe Windows'ta güncellemenin başlatılmasını engelleyebilen hata giderildi.
+- Türkçe karakter desteklemeyen konsolda açılışta kapanma giderildi.
+- Güncelleme menüsü, güncelleme deposu tanımlı olmayan kurulumlarda gizlenir.
+
 ## 1.0.0
 - İlk GitHub sürümü: kurulum paketi (Setup.exe), Windows servisi, GitHub üzerinden güncelleme.
 - Aksiyon takip: Excel dışa/içe aktarma, önizleme, cevaba işleme, geri alma.
