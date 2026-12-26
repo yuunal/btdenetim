@@ -41,7 +41,12 @@ jobs:
 
       - name: Testler
         shell: pwsh
-        run: python tests/smoke_test.py
+        run: |
+          python tests/smoke_test.py
+          if ($LASTEXITCODE) { throw "smoke_test" }
+          python -m pip install cryptography==51.0.1
+          python tests/ozellik_test.py
+          if ($LASTEXITCODE) { throw "ozellik_test" }
 
       - name: PyInstaller ile exe derle
         shell: pwsh
@@ -92,6 +97,13 @@ jobs:
           foreach ($i in 1..90) { Start-Sleep -Seconds 1; $y = (Get-Process bt_denetim -ErrorAction SilentlyContinue).Id; if ($y -and ($y -notcontains $eski)) { break } }
           if (-not $y -or ($y -contains $eski)) { throw "Guncelleme servisi yeniden baslatmadi" }
           $r = Bekle; if ($r.durum -eq "kurulum") { throw "Guncelleme sonrasi veriler kayboldu" }
+          # Kurulu serviste HTTPS panelden acilir
+          Invoke-RestMethod "$u/api/giris" -Method Post -ContentType "application/json" -Body $g -SessionVariable o | Out-Null
+          Invoke-RestMethod "$u/api/https_ayar" -Method Post -ContentType "application/json" -Body '{"ac":true}' -WebSession $o | Out-Null
+          $r = Invoke-RestMethod "https://127.0.0.1:8081/api/oturum" -SkipCertificateCheck; if ($r.surum -ne $env:BT_VERSION) { throw "HTTPS yanit vermedi" }
+          Stop-ScheduledTask -TaskName "BT Denetim Paneli"; Get-Process bt_denetim -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Start-ScheduledTask -TaskName "BT Denetim Paneli"; Bekle | Out-Null
+          $r = Invoke-RestMethod "https://127.0.0.1:8081/api/oturum" -SkipCertificateCheck; if ($r.surum -ne $env:BT_VERSION) { throw "Yeniden baslayinca HTTPS kapandi" }
+          if ((icacls "$veri\sertifika\bt_denetim.key") -match "Users") { throw "Ozel anahtari herkes okuyabiliyor" }
           # Eski surumden gecis: mevcut veritabaninin ustune secilen dosya tasinir, eskisi yedeklenir
           $eskiDb = "$env:RUNNER_TEMP\btveri\bt_denetim_v4.db"; $once = (Get-FileHash $eskiDb).Hash
           $p = Start-Process $kur -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ESKIDB=`"$eskiDb`" /LOG=`"$env:RUNNER_TEMP\kur3.log`"" -Wait -PassThru

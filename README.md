@@ -16,8 +16,11 @@ Python gerekmez. Veriler `C:\ProgramData\BT Denetim` altındadır (veritabanı, 
 Kurulum sihirbazının "Eski sürümden geçiş" adımında eski `bt_denetim_v4.db` dosyasını seçin. Önce eski servisi kaldırın:
 `powershell -ExecutionPolicy Bypass -File servis_kur.ps1 -Kaldir`.
 
+### Güvenli bağlantı (HTTPS)
+**Ayarlar → Güvenli bağlantı** sekmesinden açılır; adres ve port değişmez. Tarayıcı uyarısını kaldırmak için aynı ekrandan indirilen sertifika istemcilere yüklenir. Panelden yapılan seçim, kurulumdaki HTTPS seçiminden önceliklidir. Güvenli adresten girilemezse sunucuda `http://localhost:PORT` her zaman açılır.
+
 ### Güncelleme
-Yönetici hesabıyla **Sistem yönetimi → Güncelleme** ekranı yeni sürümü gösterir. **Güncelle ve yeniden başlat** düğmesi:
+Yönetici hesabıyla **Ayarlar → Güncelleme** ekranı yeni sürümü gösterir. **Güncelle ve yeniden başlat** düğmesi:
 kurulum dosyasını GitHub'dan indirir, sha256 ile doğrular, veritabanı yedeğini alır, sessiz kurulumu başlatır ve panel yeniden açılınca sayfa yenilenir.
 Sunucunun `api.github.com` ve `github.com` adreslerine HTTPS ile erişebilmesi gerekir. Erişim yoksa yeni `Setup.exe`'yi elle indirip üzerine kurun (ayarlar ve veriler korunur).
 
@@ -33,7 +36,7 @@ Depo adı derleme sırasında koda otomatik işlenir (`__GITHUB_REPO__`); elle a
 ```
 python bt_denetim.py --port 8081
 ```
-Python 3.8+, ek paket gerekmez (HTTPS için isteğe bağlı `cryptography`). Testler: `python tests/smoke_test.py`.
+Python 3.8+, ek paket gerekmez (HTTPS için isteğe bağlı `cryptography`). Testler: `python tests/smoke_test.py` ve `python tests/ozellik_test.py` (`cryptography` gerekir).
 
 ## Yerelde exe derleme (isteğe bağlı)
 ```

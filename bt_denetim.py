@@ -10,7 +10,7 @@ from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, quote
 from xml.sax.saxutils import escape as xe
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 GITHUB_REPO = "__GITHUB_REPO__"  # Sürüm derlemesinde (GitHub Actions) gerçek "sahip/depo" ile değiştirilir; geliştirmede BT_GITHUB_REPO ortam değişkeni kullanılabilir.
 FROZEN = bool(getattr(sys, "frozen", False))
 def _veri_klasoru():
@@ -116,7 +116,7 @@ def liste(u=None):
 
 
 SEV = {"Okuma": 1, "Denetçi": 2, "Yönetici": 3}
-ADMIN_ISLEM = {"guncelle_baslat", "kullanici", "kullanici_sil", "birlestirme_geri", "ayar_logo", "ayar_logo_sil", "ayar_kaydet", "tur_sil", "tur_kopya", "tur_olcek", "yetki"}
+ADMIN_ISLEM = {"https_ayar", "guncelle_baslat", "kullanici", "kullanici_sil", "birlestirme_geri", "ayar_logo", "ayar_logo_sil", "ayar_kaydet", "tur_sil", "tur_kopya", "tur_olcek", "yetki"}
 
 def tur_rol(u, tur):
     if u["rol"] == "Yönetici": return "Admin"
@@ -457,6 +457,10 @@ main h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 1
 .lr{display:flex;gap:12px;align-items:center;padding:11px 4px;border-top:1px solid var(--c);cursor:pointer}.lr:hover{background:#1c2026}.lr>div{flex:1;min-width:0}.lr small{color:var(--s)}.lr .rt{color:var(--s);font-size:13px;white-space:nowrap}
 .tg{flex:none;border-radius:5px;padding:2px 9px;font-size:12px;background:#33271a;color:#e8a45c}.tg.tKritik{background:#3a1c1c;color:#ff8f8f}.tg.tNormal{background:#1d2a35;color:#7fb4d6}
 
+/* --- ayarlar sekmeleri --- */
+body.ayar #ic>h2,body.ayar #bant{display:none}.sk{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--c);margin:0 0 16px}
+.sk button{flex:none;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px;color:var(--s);font-size:14px;white-space:nowrap}.sk button:hover{color:var(--m)}.sk button.on{color:var(--m);font-weight:600;border-bottom-color:#e8893a}.sk button:focus-visible{outline:2px solid var(--v);outline-offset:-2px}
+code{background:#13161b;border:1px solid var(--c);border-radius:4px;padding:2px 6px;overflow-wrap:anywhere}
 /* --- iç ekranlar: kart ve form düzeni --- */
 #ic>p{color:var(--s);margin:-4px 0 14px}
 .b>h3:first-child{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--c);font-size:15px;font-weight:700}
@@ -472,7 +476,7 @@ details>summary{cursor:pointer;color:var(--s)}details[open]>summary{margin-botto
 @media(max-width:820px){body{display:block}#top{position:static;padding:8px 12px}#top .br span{display:none}aside{position:fixed;top:0;height:100dvh;width:min(86vw,320px)}.bant{top:64px}.kv{grid-template-columns:1fr}}
 @media print{body{display:block}#top{display:none}}
 </style><header id="ust"><button onclick="document.body.classList.toggle('menuac')" aria-label="Menüyü aç veya kapat">☰</button><b>Menü</b></header><div id="ort" onclick="document.body.classList.remove('menuac')"></div><header id="top"><div class="br" id="marka"><svg viewBox="0 0 64 64" class="lg" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#35b9b0"/><path fill="#06222a" fill-rule="evenodd" d="M11 14H23.5C29 14 32.5 17.2 32.5 22C32.5 25 31 27.4 28.6 28.8C32 30.2 34 33.2 34 37.2C34 43.8 29.4 50 22.5 50H11ZM17.5 20V26.3H22.5C24.8 26.3 26.2 25.1 26.2 23.1C26.2 21.1 24.8 20 22.5 20ZM34.5 14H55V20.6H48.3V50H41.2V20.6H34.5Z"/><path fill="none" stroke="#35b9b0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M16.6 38.4L20.9 42.7L28.2 34.6"/></svg><b>Check-up ve Denetim Paneli</b></div><div class="hp"><span class="pl"><span class="t">Tür</span><select id="turSec" aria-label="Denetim türü"></select></span><span class="pl"><span class="t">Denetim</span><select id="sec" aria-label="Denetim seç"></select></span><button id="yeniB" onclick="yeni()">+ Yeni denetim</button><span id="mfoot" class="mf"></span><span id="kul" class="mf"></span></div></header><aside><nav id="menu"></nav></aside>
-<main><div id="saat"></div><div id="bant"></div><div id="ic"></div></main><div id="kayit" role="status"></div><div id="giris"></div><script>
+<main><div id="saat"></div><div id="bant"></div><div id="sekme"></div><div id="ic"></div></main><div id="kayit" role="status"></div><div id="giris"></div><script>
 let ES=25,YK=75,OR=50,V={denetimler:[],sorular:[],tum:[],hepsi:[],turler:[],grAll:[],gruplar:[],yetki:{}},U=null,A=null,S='panel',TUR=+(()=>{try{return localStorage.getItem('tur')}catch{return 1}})()||1,kuyruk=Promise.resolve();
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
 let GR={};
@@ -502,7 +506,7 @@ async function basla(){const o=await (await fetch('/api/oturum')).json();if(o.du
 async function cikis(){await fetch('/api/cikis',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});location.reload()}
 function hesap(h){h.innerHTML=`<h2>Hesabım</h2><div class="b"><b>${esc(U.tam_ad)}</b> (${esc(U.ad)}), rol: ${esc(U.rol)}</div><div class="b f"><h3>Parola değiştir</h3><label>Mevcut parola<input id="p0" type="password" autocomplete="current-password"></label><p></p><label>Yeni parola (en az 8 karakter)<input id="p1" type="password" autocomplete="new-password"></label><p></p><label>Yeni parola (tekrar)<input id="p2" type="password" autocomplete="new-password"></label><p></p><button class="p" onclick="parolaDegis()">Parolayı değiştir</button></div>`}
 async function parolaDegis(){if($('p1').value!=$('p2').value)return alert('Yeni parolalar aynı değil.');await api('parola',{eski:$('p0').value,yeni:$('p1').value});alert('Parola değiştirildi.');ciz()}
-async function kullanicilar(h){const L=await api('kullanicilar'),rl=['Denetçi','Yönetici'];
+async function kullanicilar(h){const L=await api('kullanicilar'),rl=['Denetçi','Yönetici'];if(S!='kullanicilar')return;
  h.innerHTML=`<h2>Kullanıcılar</h2><p>Denetçi: denetimleri düzenler ve rapor alır. Yönetici: ayrıca soru, konu, kullanıcı yönetimi, denetim silme ve yedek.</p><div class="b f"><h3>Yeni kullanıcı</h3><div class="g"><label>Kullanıcı adı<input id="ua"></label><label>Ad soyad<input id="ut"></label><label>Rol<select id="ur">${sec(rl,'Denetçi')}</select></label><label>Parola (en az 8)<input id="up" type="password" autocomplete="new-password"></label></div><button class="p" onclick="kullaniciKaydet(0)">Kullanıcı ekle</button></div>`+
  L.map(k=>`<div class="b f"><div class="g"><label>Kullanıcı adı<input value="${esc(k.ad)}" readonly></label><label>Ad soyad<input id="t${k.id}" value="${esc(k.tam_ad)}"></label><label>Rol<select id="r${k.id}">${sec(rl,k.rol)}</select></label><label>Durum<select id="a${k.id}"><option value="1" ${k.aktif?'selected':''}>Aktif</option><option value="0" ${k.aktif?'':'selected'}>Pasif</option></select></label><label>Yeni parola (boşsa değişmez)<input id="w${k.id}" type="password" autocomplete="new-password"></label></div><button onclick="kullaniciKaydet(${k.id})">Kaydet</button> <button onclick="kullaniciSil(${k.id})">Sil</button></div>`).join('')}
 async function kullaniciKaydet(i){const d=i?{id:i,tam_ad:$('t'+i).value,rol:$('r'+i).value,aktif:$('a'+i).value=='1',parola:$('w'+i).value}:{ad:$('ua').value.trim(),tam_ad:$('ut').value.trim(),rol:$('ur').value,parola:$('up').value};await api('kullanici',d);ciz()}
@@ -545,7 +549,7 @@ async function turIce(mod,i){let v;try{v=await dosyaB64($(mod=='yeni'?'tif':'tf'
 const olcekCumle=ol=>{const p=ol.filter(o=>o.puan!=null).map(o=>`${o.ad} (${o.puan})`),n=ol.filter(o=>o.puan==null).map(o=>o.ad);return 'Her kontrol '+p.join(', ')+' ölçeğiyle değerlendirilmiştir'+(n.length?'; '+n.join(', ')+' cevapları puanlamaya dahil edilmez':'')+'. '};
 const yontemMetin=()=>{const m=A.yontem??(turOf().yontem||V.vars.yontem),ol=(A.durum=='Onaylı'&&A.snap?.olcek)||turOf().olcek||V.vars.olcek;return A.yontem!==undefined||JSON.stringify(ol)==JSON.stringify(V.vars.olcek)?m:m.replace(/Her kontrol [\s\S]*?dahil edilmez\. /,olcekCumle(ol))};
 let OLC={};
-async function erisim(h){const [K,Y]=await Promise.all([api('kullanicilar'),api('yetkiler')]),dn=K.filter(k=>k.rol!='Yönetici'&&k.aktif),rol=(k,t)=>Y.find(y=>y.kullanici==k&&y.tur==t)?.rol||'',sv=[['','Yok'],['Okuma','Okuma'],['Denetçi','Denetçi'],['Yönetici','Tür yöneticisi']];
+async function erisim(h){const [K,Y]=await Promise.all([api('kullanicilar'),api('yetkiler')]),dn=K.filter(k=>k.rol!='Yönetici'&&k.aktif),rol=(k,t)=>Y.find(y=>y.kullanici==k&&y.tur==t)?.rol||'',sv=[['','Yok'],['Okuma','Okuma'],['Denetçi','Denetçi'],['Yönetici','Tür yöneticisi']];if(S!='erisim')return;
  h.innerHTML=`<h2>Erişim yetkileri</h2><div class="b"><h3>Tür bazında kullanıcı yetkileri</h3><p>Her kullanıcı yalnız yetkili olduğu denetim türünü görür ve kullanır. <b>Okuma</b>: denetimleri ve raporları görür. <b>Denetçi</b>: denetim oluşturur ve doldurur, kanıt ekler. <b>Tür yöneticisi</b>: ayrıca o türün başlık, konu ve sorularını yönetir, denetim siler. Yönetici rolündeki kullanıcılar tüm türlere erişir ve bu bölümü yönetir.</p><div class="t"><table><tr><th>Kullanıcı</th>${V.turler.map(t=>`<th>${esc(t.ad)}</th>`).join('')}</tr>${dn.map(k=>`<tr><td>${esc(k.tam_ad)} <small>(${esc(k.ad)})</small></td>${V.turler.map(t=>`<td><select aria-label="${esc(k.ad)} - ${esc(t.ad)}" onchange="yetkiKaydet(${k.id},${t.id},this.value)">${sv.map(([v,a])=>`<option value="${v}" ${rol(k.id,t.id)==v?'selected':''}>${a}</option>`).join('')}</select></td>`).join('')}</tr>`).join('')||'<tr><td>Henüz denetçi kullanıcı yok. Kullanıcılar ekranından ekleyin.</td></tr>'}</table></div></div>
  <h3>Cevap ölçekleri</h3><p>Her denetim türü kendi cevap ölçeğini kullanır: cevap adı, puan (boş bırakılırsa hesaba katılmaz) ve renk. Kullanılmış bir cevabın adı değiştirilemez veya silinemez; puan ve renk her zaman değiştirilebilir. Onaylı denetimler onay anındaki ölçekle sabit kalır.</p>`+V.turler.map(t=>olcekKutu(t)).join('')}
 async function yetkiKaydet(k,t,v){await api('yetki',{kullanici:k,tur:t,rol:v})}
@@ -582,7 +586,7 @@ const denTur=()=>V.denetimler.filter(d=>(d.tur||1)==TUR),turOf=()=>V.turler.find
 const RL=()=>V.yetki?.[TUR],canEdit=()=>['Denetçi','Yönetici','Admin'].includes(RL()),canManage=()=>['Yönetici','Admin'].includes(RL()),isAdmin=()=>U?.rol=='Yönetici';
 let GUNC=null;
 function guncelleme(h){h.innerHTML=`<h2>Güncelleme</h2><div class="b">${GUNC?gunHtml():'Denetleniyor…'}</div>`;if(!GUNC||GUNC.zorunlu)gunDenetle(true)}
-const gunHtml=()=>{const g=GUNC;return `<p>Kurulu sürüm: <b>${esc(g.surum)}</b>${g.son?` · GitHub’daki son sürüm: <b>${esc(g.son)}</b> ${g.tarih?'('+esc(g.tarih)+')':''}`:''}</p>${g.hata?`<p style="color:#ff9a9a">${esc(g.hata)}</p>`:g.yeni?`<p><b>Yeni sürüm var.</b></p><pre style="white-space:pre-wrap">${esc(g.notlar||'')}</pre><p>${g.otomatik?`<button class="p" onclick="gunUygula()">Güncelle ve yeniden başlat</button> <small>Güncellemeden önce veritabanı yedeği otomatik alınır; 1–2 dakika panel kapalı kalır.</small>`:'<small>Otomatik güncelleme yalnızca kurulum paketiyle kurulan sürümde çalışır.</small>'} <a href="${esc(g.sayfa)}" target="_blank" rel="noopener">Sürüm sayfası</a></p>`:'<p>En son sürümü kullanıyorsunuz.</p>'}<p><button onclick="gunDenetle(true,1)">Şimdi denetle</button></p>`};
+const gunHtml=()=>{const g=GUNC;return `<p>Kurulu sürüm: <b>${esc(g.surum)}</b>${g.son?` · GitHub’daki son sürüm: <b>${esc(g.son)}</b> ${g.tarih?'('+esc(g.tarih)+')':''}`:''}</p>${g.hata?`<p style="color:#ff9a9a">${esc(g.hata)}</p>`:g.yeni?`<p><b>Yeni sürüm var.</b></p><pre style="white-space:pre-wrap">${esc(g.notlar||'')}</pre><p>${g.otomatik?`<button class="p" onclick="gunUygula()">Güncelle ve yeniden başlat</button> <small>Güncellemeden önce veritabanı yedeği otomatik alınır; 1–2 dakika panel kapalı kalır.</small>`:'<small>Otomatik güncelleme yalnızca kurulum paketiyle kurulan sürümde çalışır.</small>'} <a href="${esc(g.sayfa)}" target="_blank" rel="noopener">Sürüm sayfası</a></p>`:g.hazirlaniyor?`<p><b>Sürüm ${esc(g.son)} hazırlanıyor.</b> Kurulum dosyası henüz eklenmedi. Birkaç dakika sonra “Şimdi denetle”ye basın.</p><p><small>Bir saatten uzun sürerse yayın derlemesi başarısız olmuş olabilir: <a href="${esc(g.sayfa)}" target="_blank" rel="noopener">sürüm sayfası</a></small></p>`:'<p>En son sürümü kullanıyorsunuz.</p>'}<p><button onclick="gunDenetle(true,1)">Şimdi denetle</button></p>`};
 async function gunDenetle(sessiz,zorla){try{GUNC=await api('guncelleme'+(zorla?'?zorla=1':''),null,1)}catch(e){GUNC={surum:'?',hata:'Denetlenemedi.'}}menu();if(S=='guncelleme'&&sessiz)$('ic').innerHTML=`<h2>Güncelleme</h2><div class="b">${gunHtml()}</div>`}
 async function gunUygula(){if(!confirm('Sürüm '+GUNC.son+' indirilip kurulacak. Panel kısa süre kapanacak ve kendiliğinden yeniden açılacak. Devam edilsin mi?'))return;$('ic').innerHTML='<h2>Güncelleme</h2><div class="b">İndiriliyor ve doğrulanıyor… (1 dakikaya kadar sürebilir)</div>';try{await api('guncelle_baslat',{});$('ic').innerHTML='<h2>Güncelleme</h2><div class="b">Kurulum başladı. Panel yeniden açılınca sayfa kendiliğinden yenilenecek…</div>';let kapandi=false,n=0;const t=setInterval(async()=>{n++;try{const r=await fetch('/api/oturum');if(r.ok&&kapandi){clearInterval(t);location.reload()}}catch{kapandi=true}if(n>120){clearInterval(t);$('ic').innerHTML='<h2>Güncelleme</h2><div class="b">Beklenenden uzun sürdü. Sayfayı yenileyin; açılmazsa sunucudaki log klasörüne (kurulum_guncelleme.log) bakın.</div>'}},3000)}catch(e){ciz()}}
 async function yukle(id){const ad=kAd(KONU);V=await api('data');V.hepsi=V.sorular;V.grAll=V.gruplar;
@@ -610,6 +614,13 @@ let MG=(()=>{try{return JSON.parse(localStorage.getItem('mg')||'{}')}catch{retur
 function mgT(k,v){MG[k]=v;try{localStorage.setItem('mg',JSON.stringify(MG))}catch{}}
 const IC={guncelleme:'<path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/>',aktakip:'<path d="m9 11 3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',panel:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',bilgi:'<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M3 21h18M8 8h2M8 12h2M8 16h2"/>',kritik:'<path d="M12 3 2 20h20zM12 10v5M12 18h.01"/>',karsi:'<path d="M7 4v16M7 4 3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/>',uyum:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',kalite:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',bulgu:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',ozet:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/>',iz:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',soru:'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',onem:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',esleme:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',turler:'<path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/>',erisim:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/>',kullanicilar:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-4.5-5.7"/>',ayarlar:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',yedek:'<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>'};
 const ikon=k=>`<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="17" height="17">${IC[k]||'<circle cx="12" cy="12" r="3"/>'}</svg>`;
+const AYAR=[['kullanicilar','Kullanıcılar'],['erisim','Erişim yetkileri'],['turler','Denetim türleri'],['ayarlar','Rapor ayarları'],['baglanti','Güvenli bağlantı'],['yedek','Yedek'],['guncelleme','Güncelleme']];let AYS='kullanicilar';
+const ayarMi=()=>AYAR.some(x=>x[0]==S),guncVar=()=>!(GUNC&&/tanımlı değil/.test(GUNC.hata||''));
+function sekmeler(){const a=ayarMi();document.body.classList.toggle('ayar',a);if(a)AYS=S;$('sekme').innerHTML=a?`<h2>Ayarlar <span class="hs">kullanıcılar, denetim türleri, bağlantı ve güncelleme</span></h2><nav class="sk" aria-label="Ayar sekmeleri">${AYAR.filter(x=>x[0]!='guncelleme'||guncVar()).map(([k,ad])=>`<button ${S==k?'class="on" aria-current="page"':''} onclick="git('${k}')">${ad}${k=='guncelleme'&&GUNC&&GUNC.yeni?' <small class="bd u">Yeni</small>':''}</button>`).join('')}</nav>`:'';$('sekme').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+let SIS=null;async function sistem(h,k,f){h.innerHTML='<div class="b">Yükleniyor…</div>';try{SIS=await api('sistem',null,1)}catch{SIS=null}if(S!=k)return;h.innerHTML=SIS?f(SIS):'<div class="b">Bilgi alınamadı. Sayfayı yenileyin.</div>'}
+const yedekEkran=h=>sistem(h,'yedek',x=>`<div class="b"><h3>Veritabanı yedeği</h3><p>Yedek; denetimleri, kanıt dosyalarını, kullanıcıları ve ayarları içerir. Müşteri verisi taşıdığı için güvenli bir yerde saklayın.</p><button class="p" onclick="location='/api/yedek'">Yedeği indir</button></div><div class="b"><h3>Otomatik yedek</h3><p>Her gün bir yedek alınır, son 14 yedek tutulur.</p><p>Sunucudaki klasör: <b>${esc(x.yedek)}</b></p><p>${x.kopya?`Ek kopya klasörü: <b>${esc(x.kopya)}</b>`:'Ek kopya klasörü tanımlı değil. Disk arızasına karşı arada bir yedeği indirip başka bir yerde saklayın.'}</p></div>`);
+const baglanti=h=>sistem(h,'baglanti',x=>`<div class="b"><h3>Güvenli bağlantı (HTTPS)</h3><p>Durum: <b style="color:${x.https?'#3fb977':'#e8893a'}">${x.https?'Açık':'Kapalı'}</b></p>${x.https?`<p>Tarayıcı ile sunucu arasındaki veriler şifreleniyor. Eski http:// adresi kendiliğinden güvenli adrese yönlenir.</p>`:`<p>Kapalıyken parolalar ve denetim verileri yerel ağda şifrelenmeden gider.</p><ul><li>Adres ve port aynı kalır, yalnızca başına https:// gelir.</li><li>Tüm oturumlar kapanır, herkes yeniden giriş yapar.</li><li>Sertifikayı bilgisayarlara yükleyene kadar tarayıcı uyarı gösterir.</li></ul>`}<button class="${x.https?'':'p'}" onclick="httpsAyar(${x.https?0:1})">${x.https?'HTTPS’i kapat':'HTTPS’i aç'}</button></div>${x.https?`<div class="b"><h3>Tarayıcı uyarısını kaldırma</h3><p>Sertifikayı paneli kullanan her bilgisayara bir kez yükleyin.</p><p><button class="p" onclick="location='/api/sertifika'">Sertifikayı indir</button></p><p><b>Tek bilgisayar:</b> yönetici komut satırında, dosyanın bulunduğu klasörde: <code>certutil -addstore -f Root bt_denetim_sertifika.crt</code></p><p><b>Tüm bilgisayarlar (Active Directory):</b> Grup İlkesi → Bilgisayar Yapılandırması → İlkeler → Windows Ayarları → Güvenlik Ayarları → Ortak Anahtar İlkeleri → Güvenilen Kök Sertifika Yetkilileri → İçeri Aktar.</p>${x.bitis?`<p><small>Geçerli adresler: ${x.adlar.map(esc).join(', ')} · Son geçerlilik: ${esc(x.bitis)}</small></p>`:''}${x.ozel?'':`<p><button onclick="httpsAyar(1,1)">Sertifikayı yenile</button> <small>Sunucu adresi değiştiğinde veya süre dolarken kullanın.</small></p>`}</div>`:''}<p><small>Panele güvenli adresten girilemezse sunucunun kendisinde <b>http://localhost:${esc(x.port)}</b> adresi her zaman açılır; HTTPS buradan kapatılabilir.</small></p>`);
+async function httpsAyar(ac,yenile){if(!confirm(yenile?'Yeni sertifika üretilecek. Sertifikayı yüklediğiniz bilgisayarlara yenisini de yüklemeniz gerekir. Devam edilsin mi?':ac?'HTTPS açılacak, tüm oturumlar kapanacak ve panel güvenli adreste yeniden açılacak. Tarayıcı ilk girişte uyarı gösterebilir. Devam edilsin mi?':'HTTPS kapatılacak, veriler ağda şifrelenmeden gidecek ve tüm oturumlar kapanacak. Devam edilsin mi?'))return;try{await api('https_ayar',{ac:!!ac,yenile:!!yenile})}catch{return}const yerel=['localhost','127.0.0.1','[::1]'].includes(location.hostname);location.href=(ac&&!(yerel&&location.protocol=='http:')?'https://':'http://')+location.host+'/'}
 function menu(){const it=(k,ad,sag='',c='',ik=k)=>`<button class="it ${c} ${S==k?'on':''}" onclick="git('${k}')" title="${esc(ad.replace(/<[^>]+>/g,''))}">${ad.includes('class="ch"')?'':ikon(ik)}<span>${ad}</span>${sag!==''&&sag!=null?`<small class="bd ${c=='u'?'u':''}">${sag}</small>`:''}</button>`,
  mh=(ad,sag='')=>`<div class="mh">${ad}<small>${sag}</small></div>`,
  gk=Object.keys(GR),tm=A?skor(V.sorular):{n:0},T=V.sorular.length,yz=T?Math.round(100*tm.n/T):0;
@@ -619,14 +630,14 @@ function menu(){const it=(k,ad,sag='',c='',ik=k)=>`<button class="it ${c} ${S==k
  const kb=A?kaliteBul().length:0;
  h+=mh('Takip ve rapor')+it('kalite','Cevap kalite kontrolü',kb||'','u')+it('bulgu','Aksiyon planı',A?A.bulgu.length:'')+it('aktakip','Aksiyon takip',A?((A.bulgu||[]).filter(akGec).length||''):'','u')+it('ozet','Yönetici özeti raporu')+it('iz','Değişiklik geçmişi');
  if(canManage())h+=mh('Soru yönetimi')+it('soru','Soru ve konu yönetimi')+it('onem','Önem dereceleri')+(ESV()?it('esleme','Standart eşleme (kontrol)'):'');
- if(isAdmin())h+=mh('Sistem yönetimi')+it('turler','Denetim türleri')+it('erisim','Erişim yetkileri')+it('kullanicilar','Kullanıcılar')+it('ayarlar','Rapor ayarları')+(GUNC&&/tanımlı değil/.test(GUNC.hata||'')?'':it('guncelleme','Güncelleme',GUNC&&GUNC.yeni?'Yeni':'','u'))+`<button class="it" onclick="location='/api/yedek'">${ikon('yedek')}<span>Veritabanı yedeği indir</span></button>`;
- $('menu').innerHTML=h;
+ if(isAdmin())h+=mh('Yönetim')+`<button class="it ${ayarMi()?'on':''}" onclick="git(AYS)" title="Ayarlar">${ikon('ayarlar')}<span>Ayarlar</span>${GUNC&&GUNC.yeni?'<small class="bd u">Yeni sürüm</small>':''}</button>`;
+ $('menu').innerHTML=h;sekmeler();
  $('mfoot').innerHTML=A?`<span class="pl"><span class="t">Rapor</span><select ${canEdit()?'':'disabled'} onchange="durumDegis(this.value)" aria-label="Rapor durumu">${sec(['Taslak','İncelemede','Onaylı'],A.durum||'Taslak')}</select></span><button class="p" onclick="word()">Word</button><button onclick="excel()">Excel</button><button onclick="sunum()">Sunum</button>`:'';
  $('kul').innerHTML=`<button class="pl un ${S=='hesap'?'on':''}" onclick="git('hesap')" title="Hesabım"><b>${esc(U?.tam_ad||'Hesabım')}</b><small>${esc(U?.rol||'')}</small></button><button onclick="cikis()" title="Çıkış yap">Çıkış</button>`}
 function bant(){const b=$('bant');if(!A){b.innerHTML='';return}const t=skor(V.sorular),T=V.sorular.length,y=T?Math.round(100*t.n/T):0;
  b.innerHTML=`<div class="bant"><div class="r1"><b>${esc(A.firma)}</b><span>${esc(A.tarih)}</span><span>${esc(A.durum||'Taslak')}${A.durum=='Onaylı'&&A.snap?' (soru seti '+esc(A.snap.tarih)+' itibarıyla sabit)':''}</span>${A.profil=='Hızlı'?'<span>Hızlı check-up</span>':''}<span>%${y} tamamlandı (${t.n}/${T})</span></div><div class="pist"><i style="width:${y}%"></i></div><div class="gr">${Object.entries(GR).map(([g])=>{const l=V.sorular.filter(q=>q.kod[0]==g),n=skor(l).n,p=l.length?Math.round(100*n/l.length):0;return `<span>${g}<span class="pist k"><i style="width:${p}%"></i></span>%${p}</span>`}).join('')}</div></div>`}
-function ciz(){if(!['panel','bilgi','bulgu','kalite','ozet','aktakip','guncelleme','soru','kritik','karsi','uyum','esleme','ayarlar','hesap','kullanicilar','turler','erisim','iz','onem'].includes(S)&&!GR[S[0]])S='panel';if(S=='uyum'&&!esOn())S='panel';$('turSec').innerHTML=V.turler.map(t=>`<option value="${t.id}" ${t.id==TUR?'selected':''}>${esc(t.ad)}</option>`).join('');$('sec').innerHTML=denTur().map(d=>`<option value="${d.id}" ${d===A?'selected':''}>${esc(d.firma)} (${esc(d.tarih)})</option>`).join('');
- menu();bant();const h=$('ic');$('yeniB').style.display=canEdit()?'':'none';if(!V.turler.length&&S!='hesap'){h.innerHTML='<div class="b">Henüz hiçbir denetim türüne yetkiniz yok. Lütfen yöneticinizle iletişime geçin.</div>';return}if(S=='soru')return sorular(h);if(S=='onem')return onemEkran(h);if(S=='erisim')return erisim(h);if(S=='turler')return turler(h);if(S=='hesap')return hesap(h);if(S=='esleme'){if(ESV())return esleme(h);S='soru';return ciz()}if(S=='ayarlar')return ayarlar(h);if(S=='guncelleme')return guncelleme(h);if(S=='kullanicilar')return kullanicilar(h);if(!A){h.innerHTML='<div class="b">Başlamak için sol menüden “Yeni denetim” seçin.</div>';return}
+function ciz(){if(!['panel','bilgi','bulgu','kalite','ozet','aktakip','guncelleme','baglanti','yedek','soru','kritik','karsi','uyum','esleme','ayarlar','hesap','kullanicilar','turler','erisim','iz','onem'].includes(S)&&!GR[S[0]])S='panel';if(ayarMi()&&!isAdmin())S='panel';if(S=='uyum'&&!esOn())S='panel';$('turSec').innerHTML=V.turler.map(t=>`<option value="${t.id}" ${t.id==TUR?'selected':''}>${esc(t.ad)}</option>`).join('');$('sec').innerHTML=denTur().map(d=>`<option value="${d.id}" ${d===A?'selected':''}>${esc(d.firma)} (${esc(d.tarih)})</option>`).join('');
+ menu();bant();const h=$('ic');$('yeniB').style.display=canEdit()?'':'none';if(!V.turler.length&&S!='hesap'){h.innerHTML='<div class="b">Henüz hiçbir denetim türüne yetkiniz yok. Lütfen yöneticinizle iletişime geçin.</div>';return}if(S=='soru')return sorular(h);if(S=='onem')return onemEkran(h);if(S=='erisim')return erisim(h);if(S=='turler')return turler(h);if(S=='hesap')return hesap(h);if(S=='esleme'){if(ESV())return esleme(h);S='soru';return ciz()}if(S=='ayarlar')return ayarlar(h);if(S=='guncelleme')return guncelleme(h);if(S=='baglanti')return baglanti(h);if(S=='yedek')return yedekEkran(h);if(S=='kullanicilar')return kullanicilar(h);if(!A){h.innerHTML='<div class="b">Başlamak için sol menüden “Yeni denetim” seçin.</div>';return}
  (S.endsWith(':deg')?deg:{panel:panel,bilgi:bilgi,bulgu:bulgular,aktakip:aktakip,kalite:kalite,ozet:ozet,iz:izEkran,kritik:kritik,karsi:karsilastir,uyum:uyum}[S]||grup)(h);if((A.durum=='Onaylı'||!canEdit())&&S!='ozet')h.innerHTML=`<fieldset disabled style="border:0;padding:0;margin:0;min-width:0">${h.innerHTML}</fieldset>`}
 const dogrulama=()=>{let n=0,d=0;V.sorular.forEach(q=>{const c=A.c[q.id];if(c&&c.cevap in PU){n++;if(c.kaynak=='Belge incelendi'||c.kaynak=='Teknik doğrulama')d++}});return n?Math.round(100*d/n):0};
 const ESV=()=>V.tum.some(q=>q.nist||q.iso||q.cis),esOn=()=>(A?.esleme??'Evet')=='Evet'&&ESV(),refOn=()=>esOn()||V.sorular.some(q=>q.refm);
@@ -2877,19 +2888,21 @@ def guncelleme_kontrol(zorla=False):
         rq = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest", headers={"User-Agent": "bt-denetim", "Accept": "application/vnd.github+json"})
         with urllib.request.urlopen(rq, timeout=8) as r: dt = json.loads(r.read(2 * 2**20))
         son = str(dt.get("tag_name", "")).lstrip("vV"); ek = dt.get("assets", []) or []
+        ek = [a for a in ek if a.get("state", "uploaded") == "uploaded"]
         exe = next((a for a in ek if a.get("name", "").startswith("BT-Denetim-Kurulum-") and a["name"].endswith(".exe")), None)
         sha = next((a for a in ek if exe and a.get("name") == exe["name"] + ".sha256"), None)
-        sonuc = dict(temel, son=son, yeni=_surum_t(son) > _surum_t(VERSION), notlar=str(dt.get("body") or "")[:4000], sayfa=dt.get("html_url", ""), tarih=str(dt.get("published_at", ""))[:10],
+        sonuc = dict(temel, son=son, yeni=_surum_t(son) > _surum_t(VERSION) and bool(exe and sha), hazirlaniyor=_surum_t(son) > _surum_t(VERSION) and not (exe and sha), notlar=str(dt.get("body") or "")[:4000], sayfa=dt.get("html_url", ""), tarih=str(dt.get("published_at", ""))[:10],
                      indirme=exe["browser_download_url"] if exe else "", sha_url=sha["browser_download_url"] if sha else "")
     except Exception as e:
         sonuc = dict(temel, hata="GitHub'a ulaşılamadı: " + (f"HTTP {e.code}" if hasattr(e, "code") else str(e)[:120]) + ". Sunucunun internet erişimini kontrol edin.")
-    _GUNC["t"] = time.time(); _GUNC["v"] = sonuc; return sonuc
+    _GUNC["t"] = time.time() - (540 if sonuc.get("hazirlaniyor") else 0); _GUNC["v"] = sonuc; return sonuc  # hazırlanan sürüm 1 dakika sonra yeniden sorulur
 
 def guncelleme_uygula(u):
     import urllib.request
     k = guncelleme_kontrol(True)
     if k.get("hata"): raise ValueError(k["hata"])
     if not k["otomatik"]: raise ValueError("Otomatik güncelleme yalnızca kurulum paketiyle (exe) kurulan Windows sürümünde çalışır. Sürüm sayfasından elle indirin.")
+    if k.get("hazirlaniyor"): raise ValueError(f"Sürüm {k['son']} hazırlanıyor, kurulum dosyası henüz eklenmedi. Birkaç dakika sonra yeniden deneyin.")
     if not k["yeni"]: raise ValueError("Zaten en son sürümdesiniz.")
     on = f"https://github.com/{k['depo']}/releases/download/"
     if not k["indirme"].startswith(on) or not k["sha_url"].startswith(on): raise ValueError("Sürümde kurulum dosyası veya sağlama (sha256) dosyası bulunamadı.")
@@ -2965,12 +2978,26 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(b)
 
     def token(self):
-        m = SimpleCookie(self.headers.get("Cookie", "")).get("bt_oturum")
+        m = SimpleCookie(self.headers.get("Cookie", "")).get(self.cerez_adi())
         return m.value if m else ""
+
+    def guvenli(self): return hasattr(self.connection, "getpeercert")
+    # Ayrı ad: tarayıcı, http yanıtının Secure çerezi değiştirmesine izin vermez; HTTPS kapatılınca giriş bozulmasın.
+    def cerez_adi(self): return "bt_oturum_s" if self.guvenli() else "bt_oturum"
+    def cerez(self, deger, sure): return f"{self.cerez_adi()}={deger}; Path=/; HttpOnly; SameSite=Strict; Max-Age={sure}" + ("; Secure" if self.guvenli() else "")
+
+    def https_iste(self):
+        """HTTPS açıkken şifresiz istekleri durdurur. Sunucunun kendisi (localhost) kurtarma için açık kalır."""
+        if not HTTPS or self.guvenli() or self.client_address[0] in ("127.0.0.1", "::1"): return False
+        h = self.headers.get("Host", "")
+        if self.command != "GET" or not _HOST.fullmatch(h) or not self.path.startswith("/"):
+            self.gonder(json.dumps({"hata": "Güvenli bağlantı açık. Paneli https:// adresinden açın."}), kod=403); return True
+        self.send_response(302); self.send_header("Location", f"https://{h}{self.path}"); self.send_header("Content-Length", "0"); self.send_header("Cache-Control", "no-store"); self.end_headers(); return True
 
     def kullanici(self): return oturum_kullanici(self.token())
 
     def do_GET(self):
+        if self.https_iste(): return
         try: return self._get()
         except PermissionError as e: return self.gonder(json.dumps({"hata": str(e)}), kod=403)
 
@@ -3002,6 +3029,11 @@ class H(BaseHTTPRequestHandler):
             erisim_iste(u, int(json.loads(r[0]["ev"]).get("tur", 1)), "Okuma")
             return self.dosya(bytes(r[0]["veri"]), "application/octet-stream", r[0]["ad"])
         if yol == "/api/guncelleme" and yon: return self.gonder(json.dumps(guncelleme_kontrol("zorla" in q)))
+        if yol == "/api/sistem" and yon: return self.gonder(json.dumps(sistem_bilgi()))
+        if yol == "/api/sertifika" and yon:
+            cert, _k, ca = sertifika_yollari(); y = ca if os.path.exists(ca) and not arg("--cert") else cert
+            if not os.path.exists(y): return self.gonder("{}", kod=404)
+            with open(y, "rb") as f: return self.dosya(f.read(), "application/x-x509-ca-cert", "bt_denetim_sertifika.crt")
         if yol == "/api/kullanicilar" and yon: return self.gonder(json.dumps(kullanicilar()))
         if yol == "/api/yetkiler" and yon: return self.gonder(json.dumps(calistir("SELECT kullanici, tur, rol FROM yetki")[0]))
         if yol == "/api/yedek" and yon:
@@ -3038,9 +3070,10 @@ class H(BaseHTTPRequestHandler):
                 DENEME[anahtar] = (n + 1, t); log(f"Başarısız giriş: {d.get('ad')} {ip}")
                 return self.gonder(json.dumps({"hata": "Kullanıcı adı veya parola hatalı."}), kod=401)
             DENEME.pop(anahtar, None); uid = r[0]["id"]; log(f"Giriş: {r[0]['ad']} {ip}")
-        self.gonder(json.dumps({"durum": "ok"}), cerez=f"bt_oturum={oturum_ac(uid)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200" + (HTTPS and "; Secure" or ""))
+        self.gonder(json.dumps({"durum": "ok"}), cerez=self.cerez(oturum_ac(uid), 43200))
 
     def do_POST(self):
+        if self.https_iste(): return
         if self.headers.get("Content-Type") != "application/json": return self.gonder("{}", kod=415)
         ad = self.path.rsplit("/", 1)[-1]
         try:
@@ -3052,7 +3085,7 @@ class H(BaseHTTPRequestHandler):
             if u.get("degistir") and ad not in ("parola", "cikis"): return self.gonder(json.dumps({"hata": "Önce parolanızı değiştirin."}), kod=403)
             if ad == "cikis":
                 calistir("DELETE FROM oturum WHERE h=?", (hashlib.sha256(self.token().encode()).hexdigest(),))
-                return self.gonder("{}", cerez="bt_oturum=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0" + (HTTPS and "; Secure" or ""))
+                return self.gonder("{}", cerez=self.cerez("", 0))
             if ad == "parola":
                 r = calistir("SELECT * FROM kullanici WHERE id=?", (u["id"],))[0][0]
                 if not sifre_dogru(str(d.get("eski", "")), r["tuz"], r["hash"]): raise ValueError("Mevcut parola hatalı.")
@@ -3061,6 +3094,7 @@ class H(BaseHTTPRequestHandler):
                 calistir("DELETE FROM oturum WHERE kullanici=? AND h<>?", (u["id"], hashlib.sha256(self.token().encode()).hexdigest()))
                 return self.gonder(json.dumps({"ok": True}))
             yetki_kontrol(ad, d, u)
+            if ad == "https_ayar": return self.gonder(json.dumps(https_degistir(d, u, self.headers.get("Host", ""))))
             self.gonder(json.dumps(islem(ad, d, u)))
         except PermissionError as e: return self.gonder(json.dumps({"hata": str(e)}), kod=403)
         except Exception as e:
@@ -3068,39 +3102,104 @@ class H(BaseHTTPRequestHandler):
             self.gonder(json.dumps({"hata": str(e) if isinstance(e, ValueError) else "İşlem yapılamadı."}), kod=400)
 
 HTTPS = False
+_CTX = None
+_HOST = re.compile(r"(?:[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?|\[[0-9A-Fa-f:]+\])(?::\d{1,5})?")
 
+class Sunucu(ThreadingHTTPServer):
+    """Aynı portta HTTP ve HTTPS: ilk bayt TLS el sıkışmasıysa bağlantı şifreli açılır. HTTPS yeniden başlatmadan açılıp kapanabilir."""
+    def finish_request(self, request, client_address):
+        ctx = _CTX if HTTPS else None
+        if ctx:
+            try:
+                request.settimeout(60)
+                if request.recv(1, socket.MSG_PEEK) == b"\x16": request = ctx.wrap_socket(request, server_side=True)
+            except OSError: return  # kapanan bağlantı veya reddedilen sertifika
+        try: self.RequestHandlerClass(request, client_address, self)
+        finally:
+            if hasattr(request, "getpeercert"): self.shutdown_request(request)
 
-def sertifika_olustur(cert, key):
-    ad = socket.gethostname(); dns = {ad, "localhost"}; ips = {"127.0.0.1"}
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exc_info()[1], OSError): super().handle_error(request, client_address)  # yarıda kesilen bağlantılar günlüğü doldurmasın
+
+def sertifika_yollari():
+    kl = os.path.join(os.path.dirname(DB), "sertifika"); os.makedirs(kl, exist_ok=True)
+    return arg("--cert") or os.path.join(kl, "bt_denetim.crt"), arg("--key") or os.path.join(kl, "bt_denetim.key"), os.path.join(kl, "bt_denetim_ca.crt")
+
+def sertifika_olustur(cert, key, ca, host=""):
+    """Bu sunucuya özel bir kök ve onun imzaladığı sunucu sertifikası üretir. Kök anahtarı saklanmaz; başka site adına sertifika üretilemez."""
+    import ipaddress
+    ad = socket.gethostname(); adlar = {ad, socket.getfqdn(), "localhost"}; ips = {"127.0.0.1"}
     try: ips |= set(socket.gethostbyname_ex(ad)[2])
     except OSError: pass
+    h = re.sub(r":\d+$", "", host).strip("[]") if _HOST.fullmatch(host or "") else ""
+    if h:
+        try: ips.add(str(ipaddress.ip_address(h)))
+        except ValueError: adlar.add(h)
+    adlar = {x for x in adlar if re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?", x)}
+    if os.name == "nt" and "--servis" in sys.argv:  # özel anahtarı yalnızca SYSTEM ve yöneticiler okuyabilsin
+        subprocess.run(["icacls", os.path.dirname(key), "/inheritance:r", "/grant:r", "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F"], capture_output=True, timeout=30)
     try:
         from cryptography import x509
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import rsa
-        import ipaddress
-        k = rsa.generate_private_key(public_exponent=65537, key_size=2048); n = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, ad)]); bu = datetime.datetime.now(datetime.timezone.utc)
-        san = x509.SubjectAlternativeName([x509.DNSName(x) for x in sorted(dns)] + [x509.IPAddress(ipaddress.ip_address(x)) for x in sorted(ips)])
-        c = (x509.CertificateBuilder().subject_name(n).issuer_name(n).public_key(k.public_key()).serial_number(x509.random_serial_number())
-             .not_valid_before(bu - datetime.timedelta(days=1)).not_valid_after(bu + datetime.timedelta(days=825)).add_extension(san, False)
-             .add_extension(x509.BasicConstraints(ca=False, path_length=None), True).sign(k, hashes.SHA256()))
-        open(key, "wb").write(k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption()))
-        open(cert, "wb").write(c.public_bytes(serialization.Encoding.PEM)); return
-    except ImportError: pass
-    s_ = ",".join([f"DNS:{x}" for x in sorted(dns)] + [f"IP:{x}" for x in sorted(ips)])
+    except ImportError: x509 = None
+    if x509:
+        bu = datetime.datetime.now(datetime.timezone.utc); pem = serialization.Encoding.PEM
+        isim = lambda t: x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, t[:64])])
+        def uret(konu, veren, acik, imza, kok, akid):
+            c = (x509.CertificateBuilder().subject_name(konu).issuer_name(veren).public_key(acik).serial_number(x509.random_serial_number())
+                 .not_valid_before(bu - datetime.timedelta(days=1)).not_valid_after(bu + datetime.timedelta(days=825))
+                 .add_extension(x509.BasicConstraints(ca=kok, path_length=0 if kok else None), True)
+                 .add_extension(x509.KeyUsage(digital_signature=not kok, content_commitment=False, key_encipherment=not kok, data_encipherment=False, key_agreement=False, key_cert_sign=kok, crl_sign=kok, encipher_only=False, decipher_only=False), True)
+                 .add_extension(x509.SubjectKeyIdentifier.from_public_key(acik), False).add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(akid), False))
+            if not kok:
+                c = c.add_extension(x509.ExtendedKeyUsage([x509.ExtendedKeyUsageOID.SERVER_AUTH]), False).add_extension(
+                    x509.SubjectAlternativeName([x509.DNSName(x) for x in sorted(adlar)] + [x509.IPAddress(ipaddress.ip_address(x)) for x in sorted(ips)]), False)
+            return c.sign(imza, hashes.SHA256()).public_bytes(pem)
+        kk = rsa.generate_private_key(public_exponent=65537, key_size=2048); sk = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        kn = isim(f"BT Denetim {ad} {bu:%Y-%m-%d}")
+        kok_pem = uret(kn, kn, kk.public_key(), kk, True, kk.public_key()); srv_pem = uret(isim(ad), kn, sk.public_key(), kk, False, kk.public_key())
+        for y, b in ((key, sk.private_bytes(pem, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption())), (cert, srv_pem + kok_pem), (ca, kok_pem)):
+            with open(y + ".yeni", "wb") as f: f.write(b)
+        for y in (key, cert, ca): os.replace(y + ".yeni", y)
+        return
+    s_ = ",".join([f"DNS:{x}" for x in sorted(adlar)] + [f"IP:{x}" for x in sorted(ips)])
     try:
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "825", "-subj", f"/CN={ad}", "-addext", f"subjectAltName={s_}"], check=True, capture_output=True)
+        if os.path.exists(ca): os.remove(ca)
     except (OSError, subprocess.CalledProcessError):
         raise SystemExit("HTTPS için sertifika üretilemedi. Şunlardan birini yapın: (1) python -m pip install cryptography  (2) kendi sertifikanızı --cert ve --key (PEM) ile verin.")
 
-
-def ssl_baglam():
+def https_ac(host="", yenile=False):
     import ssl
-    kl = os.path.join(os.path.dirname(DB), "sertifika"); os.makedirs(kl, exist_ok=True)
-    cert = arg("--cert") or os.path.join(kl, "bt_denetim.crt"); key = arg("--key") or os.path.join(kl, "bt_denetim.key")
-    if not (os.path.exists(cert) and os.path.exists(key)):
-        sertifika_olustur(cert, key); log(f"Kendinden imzalı sertifika üretildi: {cert}")
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.minimum_version = ssl.TLSVersion.TLSv1_2; ctx.load_cert_chain(cert, key); return ctx
+    global HTTPS, _CTX
+    cert, key, ca = sertifika_yollari()
+    if yenile or not (os.path.exists(cert) and os.path.exists(key)):
+        if arg("--cert") or arg("--key"): raise ValueError("Panel kendi sertifikanızla çalışıyor; yenisini aynı dosyalara koyup servisi yeniden başlatın.")
+        sertifika_olustur(cert, key, ca, host); log(f"HTTPS sertifikası üretildi: {cert}")
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.minimum_version = ssl.TLSVersion.TLSv1_2; ctx.load_cert_chain(cert, key)
+    _CTX = ctx; HTTPS = True
+
+def https_degistir(d, u, host):
+    global HTTPS
+    ac = bool(d.get("ac"))
+    if ac:
+        try: https_ac(host, bool(d.get("yenile")))
+        except (SystemExit, OSError) as e: raise ValueError(f"HTTPS açılamadı: {e}")
+    else: HTTPS = False
+    meta_yaz("https", "1" if ac else "0"); calistir("DELETE FROM oturum")
+    m = "HTTPS sertifikası yenilendi" if ac and d.get("yenile") else "HTTPS açıldı" if ac else "HTTPS kapatıldı"
+    iz_yaz(u, 0, m); log(f"{m} ({u['ad']})"); return {"ok": True}
+
+def sistem_bilgi():
+    cert, _k, _ca = sertifika_yollari(); b = {"https": HTTPS, "port": PORT, "yedek": os.path.join(os.path.dirname(DB), "yedekler"), "kopya": yedek_kopya_klasoru() or "", "ozel": bool(arg("--cert")), "adlar": [], "bitis": ""}
+    try:
+        from cryptography import x509
+        with open(cert, "rb") as f: c = x509.load_pem_x509_certificate(f.read())
+        s_ = c.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+        b["adlar"] = s_.get_values_for_type(x509.DNSName) + [str(x) for x in s_.get_values_for_type(x509.IPAddress)]; b["bitis"] = c.not_valid_after_utc.strftime("%d.%m.%Y")
+    except Exception: pass
+    return b
 
 
 def arg(a):
@@ -3116,11 +3215,9 @@ if __name__ == "__main__":
     kur()
     threading.Thread(target=otomatik_yedek, daemon=True).start()
     host = arg("--host") or os.environ.get("BT_HOST") or "0.0.0.0"
-    srv = ThreadingHTTPServer((host, PORT), H)
-    if "--https" in sys.argv:
-        try:
-            ctx_ = ssl_baglam(); srv.socket = ctx_.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False); H.timeout = 60; HTTPS = True
-        except (SystemExit, Exception) as e_:
-            log(f"UYARI: HTTPS başlatılamadı, HTTP ile devam ediliyor. Neden: {e_}")
+    srv = Sunucu((host, PORT), H); H.timeout = 60
+    if meta_al("https", "1" if "--https" in sys.argv else "0") == "1":  # panelden yapılan seçim, kurulum seçiminden önceliklidir
+        try: https_ac()
+        except (SystemExit, Exception) as e_: log(f"UYARI: HTTPS başlatılamadı, HTTP ile devam ediliyor. Neden: {e_}")
     log(f"Sunucu başladı: {'https' if HTTPS else 'http'}://{host}:{PORT}  veritabanı: {DB}" + (f"  yedek kopyası: {yedek_kopya_klasoru()}" if yedek_kopya_klasoru() else ""))
     srv.serve_forever()

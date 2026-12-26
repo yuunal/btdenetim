@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 1.0.3
+- Ayarlar tek ekranda, sekmeli: Kullanıcılar, Erişim yetkileri, Denetim türleri, Rapor ayarları, Güvenli bağlantı, Yedek, Güncelleme.
+- HTTPS panelden açılıp kapatılabilir; http adresi güvenli adrese yönlenir, sertifika panelden indirilir ve yenilenir.
+- Kurulum dosyası henüz eklenmemiş sürümde Güncelle düğmesi yerine "hazırlanıyor" bilgisi gösterilir.
+
 ## 1.0.2
 - Yeni BT logosu: panel, giriş ekranı, tarayıcı sekmesi ve kurulum dosyası.
 - Kurulum: veritabanı zaten varsa seçilen eski dosya sessizce atlanmaz, hangisinin kullanılacağı sorulur; değiştirilen veritabanı yedeklenir.
