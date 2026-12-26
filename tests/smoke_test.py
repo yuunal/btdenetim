@@ -18,7 +18,7 @@ try:
     assert r["surum"] == surum, r
     assert r["durum"] == "kurulum", r
     html = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=3).read().decode()
-    assert "BT DENET" in html.upper()
+    assert 'id="marka"' in html and "Check-up ve Denetim Paneli" in html
     print("OK, surum", surum)
 finally:
     p.kill()
