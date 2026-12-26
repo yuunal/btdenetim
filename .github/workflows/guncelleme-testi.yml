@@ -1,0 +1,46 @@
+name: Panelden guncelleme testi
+# 0.9.9 numarali bir kurulum yapar, panelin kendi guncelleme islemiyle GitHub'daki son surume gecer. Hicbir sey yayinlamaz.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["test/**"]
+permissions:
+  contents: read
+jobs:
+  guncelle:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: 0.9.9 kurulum paketini uret
+        shell: pwsh
+        run: |
+          $s = (Get-Content bt_denetim.py -Raw -Encoding utf8).Replace("__GITHUB_REPO__", "${{ github.repository }}") -replace '(?m)^VERSION = ".+?"', 'VERSION = "0.9.9"'
+          $s | Set-Content bt_denetim.py -Encoding utf8 -NoNewline
+          python -m pip install -q pyinstaller cryptography
+          pyinstaller --noconfirm --clean --onedir --console --name bt_denetim --collect-submodules cryptography bt_denetim.py
+          choco install innosetup --no-progress -y | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q /DSurum=0.9.9 installer\bt_denetim.iss
+          if ($LASTEXITCODE) { throw "Inno Setup hatasi" }
+      - name: Kur, panelden guncelle, dogrula
+        shell: pwsh
+        run: |
+          $u = "http://127.0.0.1:8081"; $veri = "$env:ProgramData\BT Denetim"
+          function Bekle($surum, $sn) {
+            foreach ($i in 1..$sn) { Start-Sleep 1; try { $r = Invoke-RestMethod "$u/api/oturum" -TimeoutSec 3; if ($r.surum -eq $surum) { return $r } } catch {} }
+            Get-Content "$veri\log\*.log" -Tail 60 -ErrorAction SilentlyContinue | Out-Host
+            throw "Beklenen surum acilmadi: $surum"
+          }
+          Start-Process (Resolve-Path "cikti\BT-Denetim-Kurulum-0.9.9.exe") -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Bekle "0.9.9" 40 | Out-Host
+          $parola = "Ci-" + [guid]::NewGuid()
+          Invoke-RestMethod "$u/api/kurulum" -Method Post -ContentType "application/json" -Body (@{ ad = "ciadmin"; tam_ad = "CI"; parola = $parola } | ConvertTo-Json) -SessionVariable o | Out-Null
+          $g = Invoke-RestMethod "$u/api/guncelleme?zorla=1" -WebSession $o; $g | Format-List | Out-Host
+          if ($g.hata -or -not $g.yeni -or -not $g.otomatik) { throw "Guncelleme gorunmuyor" }
+          Invoke-RestMethod "$u/api/guncelle_baslat" -Method Post -ContentType "application/json" -Body "{}" -WebSession $o -TimeoutSec 120 | Out-Host
+          $r = Bekle $g.son 150; if ($r.durum -eq "kurulum") { throw "Veriler kayboldu" }
+          Invoke-RestMethod "$u/api/giris" -Method Post -ContentType "application/json" -Body (@{ ad = "ciadmin"; parola = $parola } | ConvertTo-Json) | Out-Host
+          if (-not (Get-ChildItem "$veri\yedekler\bt_denetim_guncelleme_oncesi_*.db")) { throw "Guncelleme oncesi yedek yok" }
+          "GUNCELLEME TESTI GECTI: 0.9.9 -> $($g.son)"
