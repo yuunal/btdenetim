@@ -1,0 +1,78 @@
+name: Surum yayinla (exe + kurulum)
+
+# Kullanim: VERSION degerini bt_denetim.py icinde artirin, commit'leyin, sonra:
+#   git tag v1.1.0 && git push origin v1.1.0
+# Bu is akisi exe'yi derler, kurulum paketini uretir ve GitHub Release olarak yayinlar.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Etiket ile VERSION ayni mi?
+        shell: pwsh
+        run: |
+          $etiket = "${{ github.ref_name }}".TrimStart("v")
+          $m = Select-String -Path bt_denetim.py -Pattern '^VERSION = "(.+)"' | Select-Object -First 1
+          $kod = $m.Matches[0].Groups[1].Value
+          if ($kod -ne $etiket) { throw "Etiket ($etiket) ile bt_denetim.py icindeki VERSION ($kod) ayni degil." }
+          "BT_VERSION=$etiket" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Depo adini koda isle (guncelleme kontrolu icin)
+        shell: pwsh
+        run: |
+          (Get-Content bt_denetim.py -Raw -Encoding utf8).Replace("__GITHUB_REPO__", "${{ github.repository }}") | Set-Content bt_denetim.py -Encoding utf8 -NoNewline
+
+      - name: Testler
+        shell: pwsh
+        run: python tests/smoke_test.py
+
+      - name: PyInstaller ile exe derle
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip pyinstaller cryptography
+          pyinstaller --noconfirm --clean --onedir --console --name bt_denetim --collect-submodules cryptography bt_denetim.py
+          if (-not (Test-Path dist\bt_denetim\bt_denetim.exe)) { throw "exe uretilemedi" }
+
+      - name: Exe acilis testi
+        shell: pwsh
+        run: |
+          $env:BT_VERI = Join-Path $env:RUNNER_TEMP "btveri"
+          $p = Start-Process -FilePath dist\bt_denetim\bt_denetim.exe -ArgumentList "--port 18081" -PassThru -WindowStyle Hidden
+          $ok = $false
+          foreach ($i in 1..20) { Start-Sleep -Seconds 1; try { $r = Invoke-RestMethod http://127.0.0.1:18081/api/oturum; if ($r.surum -eq $env:BT_VERSION) { $ok = $true; break } } catch {} }
+          Stop-Process -Id $p.Id -Force
+          if (-not $ok) { throw "Exe acilmadi veya surum eslesmedi." }
+
+      - name: Kurulum paketini uret (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSurum=$env:BT_VERSION" installer\bt_denetim.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup derlemesi basarisiz" }
+
+      - name: Sha256 uret
+        shell: pwsh
+        run: |
+          $dosya = "cikti\BT-Denetim-Kurulum-$env:BT_VERSION.exe"
+          $h = (Get-FileHash $dosya -Algorithm SHA256).Hash.ToLower()
+          "$h  BT-Denetim-Kurulum-$env:BT_VERSION.exe" | Out-File -FilePath "$dosya.sha256" -Encoding ascii -NoNewline
+
+      - name: GitHub Release olustur
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            cikti/BT-Denetim-Kurulum-${{ env.BT_VERSION }}.exe
+            cikti/BT-Denetim-Kurulum-${{ env.BT_VERSION }}.exe.sha256
+          generate_release_notes: true
