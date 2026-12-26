@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 1.0.4
+- Yeni giriş ekranı.
+- Sade sol menü: Sonuçlar, Takip ve kontrol ve Soru yönetimi sekmeli ekranlara taşındı; Soru yönetimi, Yönetim başlığında Ayarlar'ın üstünde.
+- Yönetici özeti menüde ayrı başlık; rapor durumu yanında görünür.
+- Menüde biten başlıklar yeşil onay işaretiyle, geciken aksiyonlar sayısıyla gösterilir.
+
 ## 1.0.3
 - Ayarlar tek ekranda, sekmeli: Kullanıcılar, Erişim yetkileri, Denetim türleri, Rapor ayarları, Güvenli bağlantı, Yedek, Güncelleme.
 - HTTPS panelden açılıp kapatılabilir; http adresi güvenli adrese yönlenir, sertifika panelden indirilir ve yenilenir.
