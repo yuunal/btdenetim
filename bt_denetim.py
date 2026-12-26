@@ -2913,7 +2913,7 @@ def guncelleme_uygula(u):
     tr = f'"{yol}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="{gun}"'; ad = "BT Denetim Guncelleme"
     # Kurulum, paneli durduracağı için panelin işlem ağacından bağımsız, tek seferlik bir görevle çalıştırılır.
     for kmd in (["schtasks", "/Create", "/TN", ad, "/SC", "ONCE", "/ST", "23:59", "/RU", "SYSTEM", "/RL", "HIGHEST", "/F", "/TR", tr], ["schtasks", "/Run", "/TN", ad]):
-        r = subprocess.run(kmd, capture_output=True, text=True, timeout=30)
+        r = subprocess.run(kmd, capture_output=True, text=True, errors="replace", timeout=30)  # Türkçe Windows çıktısı (cp857) cp1254 ile çözülemeyebilir
         if r.returncode: raise ValueError("Güncelleme görevi başlatılamadı: " + (r.stdout + r.stderr).strip()[:200])
     iz_yaz(u, 0, "Güncelleme başlatıldı", {"ak": [f"{VERSION} → {k['son']}"]}); log(f"Güncelleme başlatıldı: {VERSION} -> {k['son']}")
     return {"ok": True, "son": k["son"]}

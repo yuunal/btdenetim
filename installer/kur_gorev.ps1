@@ -26,7 +26,7 @@ if ($Https) { $arg += " --https" }
 if ($YedekKopya) { $arg += " --yedek-kopya `"$YedekKopya`"" }
 $eylem = New-ScheduledTaskAction -Execute $exe -Argument $arg -WorkingDirectory $Dizin
 $tetik = New-ScheduledTaskTrigger -AtStartup
-$ayar  = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Multiple
+$ayar  = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
 $kim   = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName $ad -Action $eylem -Trigger $tetik -Settings $ayar -Principal $kim -Force | Out-Null
 

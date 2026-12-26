@@ -3,9 +3,11 @@ name: Surum yayinla (exe + kurulum)
 # Kullanim: VERSION degerini bt_denetim.py icinde artirin, commit'leyin, sonra:
 #   git tag v1.1.0 && git push origin v1.1.0
 # Bu is akisi exe'yi derler, kurulum paketini uretir ve GitHub Release olarak yayinlar.
+# claude/** dallarinda ayni derleme ve kurulum testi calisir, ancak hicbir sey yayinlanmaz.
 on:
   push:
     tags: ["v*"]
+    branches: ["claude/**"]
 
 permissions:
   contents: write
@@ -23,9 +25,9 @@ jobs:
       - name: Etiket ile VERSION ayni mi?
         shell: pwsh
         run: |
-          $etiket = "${{ github.ref_name }}".TrimStart("v")
           $m = Select-String -Path bt_denetim.py -Pattern '^VERSION = "(.+)"' | Select-Object -First 1
           $kod = $m.Matches[0].Groups[1].Value
+          $etiket = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { $kod }
           if ($kod -ne $etiket) { throw "Etiket ($etiket) ile bt_denetim.py icindeki VERSION ($kod) ayni degil." }
           "BT_VERSION=$etiket" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
@@ -62,6 +64,36 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSurum=$env:BT_VERSION" installer\bt_denetim.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup derlemesi basarisiz" }
 
+      - name: Kurulum, guncelleme ve kaldirma testi
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $kur = (Resolve-Path "cikti\BT-Denetim-Kurulum-$env:BT_VERSION.exe").Path
+          $veri = Join-Path $env:ProgramData "BT Denetim"; $u = "http://127.0.0.1:8081"
+          function Bekle {
+            foreach ($i in 1..40) { Start-Sleep -Seconds 1; try { $r = Invoke-RestMethod "$u/api/oturum" -TimeoutSec 3; if ($r.surum -eq $env:BT_VERSION) { return $r } } catch {} }
+            Get-ChildItem $veri -Recurse -ErrorAction SilentlyContinue | Out-Host
+            Get-Content "$veri\log\*.log", "$env:RUNNER_TEMP\kur*.log" -Tail 60 -ErrorAction SilentlyContinue | Out-Host
+            throw "Servis yanit vermedi"
+          }
+          $p = Start-Process $kur -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$env:RUNNER_TEMP\kur1.log`"" -Wait -PassThru
+          if ($p.ExitCode) { throw "Kurulum hata kodu: $($p.ExitCode)" }
+          $r = Bekle; if ($r.durum -ne "kurulum") { throw "Ilk kurulum durumu beklenmiyor: $($r.durum)" }
+          $g = @{ ad = "ciadmin"; tam_ad = "CI"; parola = "Ci-" + [guid]::NewGuid() } | ConvertTo-Json
+          Invoke-RestMethod "$u/api/kurulum" -Method Post -ContentType "application/json" -Body $g | Out-Null
+          $eski = (Get-Process bt_denetim).Id
+          # Panelin guncelleme dugmesiyle ayni yol: SYSTEM hesabinda tek seferlik gorev
+          $tr = "`"$kur`" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$env:RUNNER_TEMP\kur2.log`""
+          Register-ScheduledTask -TaskName "BT Denetim Guncelleme" -User SYSTEM -RunLevel Highest -Force -Action (New-ScheduledTaskAction -Execute $kur -Argument $tr.Substring($kur.Length + 3)) | Out-Null
+          Start-ScheduledTask -TaskName "BT Denetim Guncelleme"
+          foreach ($i in 1..90) { Start-Sleep -Seconds 1; $y = (Get-Process bt_denetim -ErrorAction SilentlyContinue).Id; if ($y -and ($y -notcontains $eski)) { break } }
+          if (-not $y -or ($y -contains $eski)) { throw "Guncelleme servisi yeniden baslatmadi" }
+          $r = Bekle; if ($r.durum -eq "kurulum") { throw "Guncelleme sonrasi veriler kayboldu" }
+          $k = Start-Process "$env:ProgramFiles\BT Denetim\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if (Get-ScheduledTask -TaskName "BT Denetim Paneli" -ErrorAction SilentlyContinue) { throw "Kaldirma gorevi silmedi" }
+          if (-not (Test-Path "$veri\bt_denetim_v4.db")) { throw "Kaldirma veritabanini sildi" }
+          "Kurulum, guncelleme ve kaldirma testi gecti."
+
       - name: Sha256 uret
         shell: pwsh
         run: |
@@ -70,6 +102,7 @@ jobs:
           "$h  BT-Denetim-Kurulum-$env:BT_VERSION.exe" | Out-File -FilePath "$dosya.sha256" -Encoding ascii -NoNewline
 
       - name: GitHub Release olustur
+        if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           files: |
