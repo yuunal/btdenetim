@@ -2563,7 +2563,8 @@ def pptx_rapor(d, soru):
         z.writestr("ppt/presentation.xml", pres)
         z.writestr("ppt/_rels/presentation.xml.rels", R(rel("rId1", "slideMaster", "slideMasters/slideMaster1.xml") + rel("rId2", "theme", "theme/theme1.xml") + rel("rIdNM", "notesMaster", "notesMasters/notesMaster1.xml") + "".join(rel(f"rId{i + 3}", "slide", f"slides/slide{i + 1}.xml") for i in range(len(S)))))
         z.writestr("ppt/theme/theme1.xml", tema); z.writestr("ppt/theme/theme2.xml", tema)
-        nm_sp = lambda i, ad, ph, xf, ek="": (f'<p:sp><p:nvSpPr><p:cNvPr id="{i}" name="{ad}"/><p:cNvSpPr><a:spLocks noGrp="1"{" noRot=\"1\" noChangeAspect=\"1\"" if "sldImg" in ph else ""}/></p:cNvSpPr><p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:spPr>{xf}</p:spPr>{ek}</p:sp>')
+        kilit = ' noRot="1" noChangeAspect="1"'  # f-string içinde ters bölü Python 3.12 öncesinde geçersiz
+        nm_sp = lambda i, ad, ph, xf, ek="": (f'<p:sp><p:nvSpPr><p:cNvPr id="{i}" name="{ad}"/><p:cNvSpPr><a:spLocks noGrp="1"{kilit if "sldImg" in ph else ""}/></p:cNvSpPr><p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:spPr>{xf}</p:spPr>{ek}</p:sp>')
         xf_img = '<a:xfrm><a:off x="685800" y="1143000"/><a:ext cx="5486400" cy="3086100"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
         xf_body = '<a:xfrm><a:off x="685800" y="4400550"/><a:ext cx="5486400" cy="3600450"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
         nmast = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:notesMaster {_PX_NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg><p:spTree>{grp}'
@@ -3106,6 +3107,8 @@ def arg(a):
     return sys.argv[sys.argv.index(a) + 1] if a in sys.argv and sys.argv.index(a) + 1 < len(sys.argv) else None
 
 if __name__ == "__main__":
+    for _ak in (sys.stdout, sys.stderr):  # cp1252 konsolda Türkçe log satırı programı düşürmesin
+        if hasattr(_ak, "reconfigure"): _ak.reconfigure(errors="replace")
     PORT = int(arg("--port") or PORT)
     if "--servis" in sys.argv:
         kl = os.path.join(os.path.dirname(DB), "log"); os.makedirs(kl, exist_ok=True)
