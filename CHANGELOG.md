@@ -1,7 +1,7 @@
 # Değişiklik günlüğü
 
 ## 1.0.4
-- Yeni giriş ekranı.
+- Yeni giriş ekranı. Hızlı yazarken parolanın kullanıcı adı kutusuna geçebilmesi giderildi.
 - Sade sol menü: Sonuçlar, Takip ve kontrol ve Soru yönetimi sekmeli ekranlara taşındı; Soru yönetimi, Yönetim başlığında Ayarlar'ın üstünde.
 - Yönetici özeti menüde ayrı başlık; rapor durumu yanında görünür.
 - Menüde biten başlıklar yeşil onay işaretiyle, geciken aksiyonlar sayısıyla gösterilir.
