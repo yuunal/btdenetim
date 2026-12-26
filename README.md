@@ -43,6 +43,6 @@ iscc /DSurum=1.0.0 installer\bt_denetim.iss
 ```
 
 ## Güvenlik notları
-- Depo herkese açıksa kod görünür; **veritabanı, parola ve müşteri verisi asla depoya konmaz** (`.gitignore` `*.db` dosyalarını dışlar).
+- Depo herkese açıksa kod görünür; **veritabanı, parola ve müşteri verisi asla depoya konmaz** (`.gitignore` `*.db` dosyalarını dışlar; Excel/Word/PowerPoint, sertifika ve anahtar dosyaları da dışlanır).
 - Kurulum paketi imzasızdır; Windows SmartScreen/antivirüs ilk indirmede uyarı verebilir. Kurumsal dağıtımda kod imzalama sertifikası önerilir.
 - Güncelleme yalnızca bu deponun Release dosyalarından, sha256 doğrulamasıyla yapılır.

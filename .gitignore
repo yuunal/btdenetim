@@ -9,3 +9,14 @@ cikti/
 log/
 sertifika/
 yedekler/
+# Musteri verisi ve gizli dosyalar depoya girmesin
+*.sqlite*
+*.xlsx
+*.docx
+*.pptx
+*.pdf
+*.key
+*.pem
+*.pfx
+*.crt
+.env*
