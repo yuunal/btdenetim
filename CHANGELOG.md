@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 1.0.2
+- Yeni BT logosu: panel, giriş ekranı, tarayıcı sekmesi ve kurulum dosyası.
+- Kurulum: veritabanı zaten varsa seçilen eski dosya sessizce atlanmaz, hangisinin kullanılacağı sorulur; değiştirilen veritabanı yedeklenir.
+- Yayın süreci güvenliği sıkılaştırıldı.
+
 ## 1.0.1
 - İndirilebilir ilk kurulum paketi (1.0.0 derlemesi yarıda kaldığı için kurulum dosyası oluşmamıştı).
 - Kurulum: Windows servisinin kaydını engelleyen hata giderildi.

@@ -10,7 +10,7 @@ from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, quote
 from xml.sax.saxutils import escape as xe
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 GITHUB_REPO = "__GITHUB_REPO__"  # Sürüm derlemesinde (GitHub Actions) gerçek "sahip/depo" ile değiştirilir; geliştirmede BT_GITHUB_REPO ortam değişkeni kullanılabilir.
 FROZEN = bool(getattr(sys, "frozen", False))
 def _veri_klasoru():

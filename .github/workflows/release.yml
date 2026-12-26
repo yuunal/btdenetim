@@ -92,10 +92,17 @@ jobs:
           foreach ($i in 1..90) { Start-Sleep -Seconds 1; $y = (Get-Process bt_denetim -ErrorAction SilentlyContinue).Id; if ($y -and ($y -notcontains $eski)) { break } }
           if (-not $y -or ($y -contains $eski)) { throw "Guncelleme servisi yeniden baslatmadi" }
           $r = Bekle; if ($r.durum -eq "kurulum") { throw "Guncelleme sonrasi veriler kayboldu" }
+          # Eski surumden gecis: mevcut veritabaninin ustune secilen dosya tasinir, eskisi yedeklenir
+          $eskiDb = "$env:RUNNER_TEMP\btveri\bt_denetim_v4.db"; $once = (Get-FileHash $eskiDb).Hash
+          $p = Start-Process $kur -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ESKIDB=`"$eskiDb`" /LOG=`"$env:RUNNER_TEMP\kur3.log`"" -Wait -PassThru
+          if ($p.ExitCode) { throw "Tasimali kurulum hata kodu: $($p.ExitCode)" }
+          $r = Bekle; if ($r.durum -ne "kurulum") { throw "Secilen veritabani tasinmadi" }
+          if (-not (Get-ChildItem "$veri\bt_denetim_v4.db.tasima-oncesi-*")) { throw "Tasima oncesi yedek yok" }
+          if ((Get-FileHash $eskiDb).Hash -ne $once) { throw "Eski dosya degisti" }
           $k = Start-Process "$env:ProgramFiles\BT Denetim\unins000.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
           if (Get-ScheduledTask -TaskName "BT Denetim Paneli" -ErrorAction SilentlyContinue) { throw "Kaldirma gorevi silmedi" }
           if (-not (Test-Path "$veri\bt_denetim_v4.db")) { throw "Kaldirma veritabanini sildi" }
-          "Kurulum, guncelleme ve kaldirma testi gecti."
+          "Kurulum, guncelleme, veri tasima ve kaldirma testi gecti."
 
       - name: Sha256 uret
         shell: pwsh

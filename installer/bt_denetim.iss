@@ -54,6 +54,7 @@ var
   AyarSayfa: TInputQueryWizardPage;
   HttpsSayfa: TInputOptionWizardPage;
   DbSayfa: TInputFileWizardPage;
+  TasinacakDb: String;
 
 function Kayitli(Ad, Varsayilan: String): String;
 var D: String;
@@ -71,8 +72,33 @@ begin
   HttpsSayfa := CreateInputOptionPage(AyarSayfa.ID, 'Güvenli bağlantı', 'HTTPS kullanılsın mi?', 'HTTPS seçilirse kendinden imzalı bir sertifika üretilir; tarayıcılar ilk girişte uyarı verir.', False, False);
   HttpsSayfa.Add('HTTPS kullan');
   HttpsSayfa.Values[0] := (Kayitli('Https', '0') = '1');
-  DbSayfa := CreateInputFilePage(HttpsSayfa.ID, 'Eski sürümden geçiş', 'Daha önce Python betiğiyle çalıştırdınız mı?', 'Varsa eski bt_denetim_v4.db dosyasını seçin; yeni kuruluma taşınır. Boş bırakılabilir. Hedefte veritabanı zaten varsa dokunulmaz.');
+  DbSayfa := CreateInputFilePage(HttpsSayfa.ID, 'Eski sürümden geçiş', 'Daha önce Python betiğiyle çalıştırdınız mı?', 'Varsa eski bt_denetim_v4.db dosyasını seçin; yeni kuruluma taşınır. Boş bırakılabilir. Yeni kurulumda veritabanı zaten varsa hangisinin kullanılacağı sorulur.');
   DbSayfa.Add('Veritabanı dosyası:', 'Veritabanı|*.db|Tüm dosyalar|*.*', '.db');
+  { Sessiz kurulumda tasima icin: /ESKIDB="C:\yol\bt_denetim_v4.db" }
+  DbSayfa.Values[0] := ExpandConstant('{param:ESKIDB|}');
+end;
+
+function HedefDb: String;
+begin
+  Result := ExpandConstant('{commonappdata}\{#Ad}\bt_denetim_v4.db');
+end;
+
+function DbSecimiTamam: Boolean;
+var Kaynak: String;
+begin
+  Result := True; TasinacakDb := ''; Kaynak := Trim(DbSayfa.Values[0]);
+  if Kaynak = '' then exit;
+  if not FileExists(Kaynak) then begin
+    SuppressibleMsgBox('Dosya bulunamadı: ' + Kaynak + #13#10 + 'Klasörü değil, bt_denetim_v4.db dosyasının kendisini seçin.', mbError, MB_OK, IDOK);
+    Result := False; exit;
+  end;
+  if CompareText(ExpandFileName(Kaynak), HedefDb) = 0 then exit;
+  if FileExists(HedefDb) and not WizardSilent then
+    case MsgBox('Bu bilgisayarda panelin zaten bir veritabanı var.' + #13#10#13#10 + 'Evet: Seçtiğiniz dosya kullanılır, şimdiki veritabanı yedeklenir.' + #13#10 + 'Hayır: Şimdiki veritabanı kalır, seçtiğiniz dosya taşınmaz.' + #13#10#13#10 + 'Seçtiğiniz dosya kullanılsın mı?', mbConfirmation, MB_YESNOCANCEL) of
+      IDNO: exit;
+      IDCANCEL: begin Result := False; exit; end;
+    end;
+  TasinacakDb := Kaynak;
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -83,6 +109,7 @@ begin
     P := StrToIntDef(Trim(AyarSayfa.Values[0]), 0);
     if (P < 1) or (P > 65535) then begin MsgBox('Geçerli bir port girin (1-65535).', mbError, MB_OK); Result := False; end;
   end;
+  if CurPageID = DbSayfa.ID then Result := DbSecimiTamam;
 end;
 
 function SecPort(Param: String): String; begin Result := IntToStr(StrToIntDef(Trim(AyarSayfa.Values[0]), 8081)); end;
@@ -112,14 +139,28 @@ begin
   Result := '';
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
-var Hedef: String;
+procedure VeritabaniTasi;
+var Hedef, Yedek: String; Vardi: Boolean;
 begin
-  if CurStep = ssInstall then begin
-    if Trim(DbSayfa.Values[0]) <> '' then begin
-      Hedef := ExpandConstant('{commonappdata}\{#Ad}\bt_denetim_v4.db');
-      ForceDirectories(ExpandConstant('{commonappdata}\{#Ad}'));
-      if (not FileExists(Hedef)) and FileExists(DbSayfa.Values[0]) then FileCopy(DbSayfa.Values[0], Hedef, True);
+  Hedef := HedefDb; Vardi := FileExists(Hedef);
+  Yedek := Hedef + '.tasima-oncesi-' + GetDateTimeString('yyyymmdd_hhnnss', #0, #0);
+  ForceDirectories(ExtractFileDir(Hedef));
+  if Vardi and not RenameFile(Hedef, Yedek) then
+    RaiseException('Şimdiki veritabanı yedeklenemedi, taşıma yapılmadı. Panel kapalı olmalı.');
+  { Yarim kalmis islem gunlugu yanlis veritabanina uygulanmasin }
+  if FileExists(Hedef + '-journal') then RenameFile(Hedef + '-journal', Yedek + '-journal');
+  if not FileCopy(TasinacakDb, Hedef, True) then begin
+    if Vardi then begin
+      RenameFile(Yedek, Hedef);
+      if FileExists(Yedek + '-journal') then RenameFile(Yedek + '-journal', Hedef + '-journal');
     end;
+    RaiseException('Eski veritabanı kopyalanamadı: ' + TasinacakDb);
   end;
+  if FileExists(TasinacakDb + '-journal') then FileCopy(TasinacakDb + '-journal', Hedef + '-journal', False);
+  Log('Veritabani tasindi: ' + TasinacakDb);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssInstall) and (TasinacakDb <> '') then VeritabaniTasi;
 end;
